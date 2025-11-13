@@ -1,0 +1,29 @@
+import numpy as np
+import tomopy
+import matplotlib.pyplot as plt
+from glob import glob
+import tifffile as tiff
+
+data_path = 'D:\\work\\For-Kurchatov\\2025-10-31_sand+water+oil_tomo'
+
+dark_names = sorted(glob(f'{data_path}\\*bg*'))
+flat_names = sorted(glob(f'{data_path}\\*eb*'))
+data_names = sorted(glob(f'{data_path}\\Projections\\*000*'))
+
+
+start_z = 1950
+stop_z = 1951 
+
+data = np.zeros([len(data_names), stop_z - start_z, 4096], dtype=np.uint16)
+dark = np.zeros([len(dark_names), stop_z - start_z, 4096], dtype=np.uint16)
+flat = np.zeros([len(flat_names), stop_z - start_z, 4096], dtype=np.uint16)
+theta = np.linspace(0, np.pi, data.shape[0])
+
+for i in range(data.shape[0]):
+    data[i] = tiff.imread(data_names[i])[start_z:stop_z,:]
+
+for i in range(flat.shape[0]):
+    flat[i] = tiff.imread(flat_names[i])[start_z:stop_z,:]
+
+for i in range(dark.shape[0]):
+    dark[i] = tiff.imread(dark_names[i])[start_z:stop_z,:]
